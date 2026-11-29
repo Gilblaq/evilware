@@ -35,8 +35,13 @@ static const SoftwareInfo software[] = {
  {"Node.js LTS","Language runtime","JavaScript runtime and npm package manager.","OpenJS.NodeJS.LTS","https://nodejs.org/"},
  {"Docker Desktop","Containers","Build and run containers on Windows; requires WSL 2 or Hyper-V.","Docker.DockerDesktop","https://www.docker.com/products/docker-desktop/"},
  {"Ubuntu on WSL","Linux environment","Ubuntu distribution for Windows Subsystem for Linux.","Canonical.Ubuntu.2404","https://learn.microsoft.com/windows/wsl/install"},
- {"Nmap","Network diagnostics","Network discovery and security auditing on authorized systems.","Insecure.Nmap","https://nmap.org/download.html"},
- {"Wireshark","Network analysis","Inspect traffic on networks where you have permission.","WiresharkFoundation.Wireshark","https://www.wireshark.org/download.html"}
+ {"Nmap","Network diagnostics","Network discovery and security auditing on systems you own or are authorized to test.","Insecure.Nmap","https://nmap.org/download.html"},
+ {"Wireshark","Network analysis","Inspect traffic on networks where you have permission.","WiresharkFoundation.Wireshark","https://www.wireshark.org/download.html"},
+ {"OWASP ZAP","Web application security","Test web applications you own or are authorized to assess; start with passive scanning.","ZAP.ZAP","https://www.zaproxy.org/download/"},
+ {"YARA-X","Malware analysis","Match files against defensive malware-detection rules; use on files you are authorized to inspect.","VirusTotal.YARA-X","https://github.com/VirusTotal/yara-x/releases"},
+ {"Burp Suite Community","Web application security","Intercept and inspect requests in your own applications and isolated labs.","PortSwigger.BurpSuite.Community","https://portswigger.net/burp/communitydownload"},
+ {"Oracle VirtualBox","Lab virtualization","Create isolated virtual machines for safe security training labs.","Oracle.VirtualBox","https://www.virtualbox.org/wiki/Downloads"},
+ {"Metasploit Framework","Authorized penetration testing","Advanced dual-use testing framework. Official download only; not installed automatically by EVILWARE.","","https://www.metasploit.com/download"}
 };
 
 PluginStoreWidget::PluginStoreWidget(QWidget *parent):QWidget(parent),network(new QNetworkAccessManager(this)){
@@ -77,8 +82,12 @@ void PluginStoreWidget::rebuild(const QString &filter){
   if(!needle.isEmpty()&&!name.contains(needle,Qt::CaseInsensitive)&&!category.contains(needle,Qt::CaseInsensitive)&&!description.contains(needle,Qt::CaseInsensitive))continue;
   auto *card=new QFrame;card->setObjectName("pluginCard");auto *row=new QHBoxLayout(card);row->setContentsMargins(16,14,16,14);row->setSpacing(14);
   auto *details=new QVBoxLayout;auto *heading=new QLabel(name);heading->setObjectName("cardTitle");auto *meta=new QLabel(category+"  ·  "+id);meta->setObjectName("mutedText");auto *desc=new QLabel(description);desc->setWordWrap(true);desc->setObjectName("bodyText");details->addWidget(heading);details->addWidget(meta);details->addWidget(desc);row->addLayout(details,1);
-  auto *actions=new QVBoxLayout;auto *manage=new QPushButton("Manage");manage->setObjectName("primaryButton");auto *website=new QPushButton("Publisher website");website->setObjectName("secondaryButton");actions->addWidget(manage);actions->addWidget(website);actions->addStretch();row->addLayout(actions);
-  connect(manage,&QPushButton::clicked,this,[this,name,id]{checkTool(name,id);});
+  auto *actions=new QVBoxLayout;
+  if(!id.isEmpty()){
+   auto *manage=new QPushButton("Manage / Install");manage->setObjectName("primaryButton");actions->addWidget(manage);
+   connect(manage,&QPushButton::clicked,this,[this,name,id]{checkTool(name,id);});
+  }
+  auto *website=new QPushButton(id.isEmpty()?"Official download":"Publisher website");website->setObjectName("secondaryButton");actions->addWidget(website);actions->addStretch();row->addLayout(actions);
   const QString url=p.url;connect(website,&QPushButton::clicked,this,[url]{QDesktopServices::openUrl(QUrl(url));});
   listLayout->addWidget(card);
  }
